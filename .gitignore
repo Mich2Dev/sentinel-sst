@@ -1,0 +1,71 @@
+# Dependencias
+node_modules/
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Entorno
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Idiomas y frameworks
+# Python
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Node
+*.tsbuildinfo
+next-env.d.ts
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Milk
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+
+# Credenciales y secretos (nunca comitear)
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+credentials/
+*.env
+
+# Datos de video (descargables de nuevo con el downloader de la app)
+*.avi
+*.mkv
+*.mov
+data/videos/*.mp4
+data/uploads/
+data/snapshots/
+data/thumbs/
+data/*.db
+data/*.lock
+checkpoints/
+artifacts/
+yolov8n.pt
+
+# Logs
+logs/
+*.log

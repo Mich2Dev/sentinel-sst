@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sentinel SST</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M16 3l11 5v7c0 6-4.6 11.6-11 13C9.6 26.6 5 21 5 15V8z" fill="none" stroke="currentColor" stroke-width="2.4"/>
+        <circle cx="16" cy="14" r="3.4" fill="currentColor"/>
+      </svg>
+      <div>
+        <h1>Sentinel <span>SST</span></h1>
+        <p>Visión artificial · Seguridad y Salud en el Trabajo</p>
+      </div>
+    </div>
+
+    <div class="status-pill" id="status-pill">
+      <span class="dot"></span><span id="status-text">Conectando…</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-src="camera">Cámara</button>
+      <button class="tab" data-src="video">Video</button>
+      <button class="tab" data-src="photo">Foto</button>
+    </div>
+
+    <section class="layout">
+      <div class="card video-panel">
+        <div class="video-stage">
+          <img src="/video_feed" alt="Video en vivo" class="live-video" id="live">
+          <div class="no-signal" id="no-signal" hidden>Sin señal de cámara</div>
+          <div class="analysis-tag" id="analysis-tag">Analizando…</div>
+          <div class="vehicle-tag" id="vehicle-tag" hidden></div>
+        </div>
+
+        <div class="controls" id="video-controls" hidden>
+          <div class="file-row">
+            <input type="file" id="video-input" accept=".mp4,.avi,.mov,.mkv,.wmv">
+            <button class="act primary" id="btn-video">Procesar video</button>
+          </div>
+          <div class="progress"><div class="bar" id="video-bar"></div></div>
+          <span class="status-line" id="video-status"></span>
+
+          <div class="library-head">
+            <h3>Biblioteca de videos</h3>
+            <span class="status-line" id="library-status"></span>
+          </div>
+          <div class="video-library" id="video-library"></div>
+
+          <div class="dl-row">
+            <input type="url" id="dl-url" placeholder="URL de YouTube para descargar…">
+            <button class="act" id="btn-dl">Descargar</button>
+          </div>
+          <div class="progress"><div class="bar" id="dl-bar"></div></div>
+          <span class="status-line" id="dl-status"></span>
+        </div>
+
+        <div class="controls" id="photo-controls" hidden>
+          <div class="file-row">
+            <input type="file" id="photo-input" accept=".jpg,.jpeg,.png,.webp,.bmp">
+            <button class="act primary" id="btn-photo">Analizar imagen</button>
+          </div>
+          <span class="status-line" id="photo-status"></span>
+        </div>
+      </div>
+
+      <aside class="side">
+        <div class="card kpis">
+          <div class="kpi">
+            <strong id="ppe-total">–</strong>
+            <span>Personas</span>
+          </div>
+          <div class="kpi ok">
+            <strong id="ppe-safe">–</strong>
+            <span>Completas</span>
+          </div>
+          <div class="kpi warn">
+            <strong id="ppe-partial">–</strong>
+            <span>Incompletas</span>
+          </div>
+          <div class="kpi bad">
+            <strong id="ppe-unsafe">–</strong>
+            <span>Sin EPP</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>EPP recomendado</h2>
+          <p class="hint">Resumen de TODAS las personas en cuadro — revisa "Revisión por persona" para el detalle individual.</p>
+          <div id="ppe-checklist" class="ppe-checklist"></div>
+        </div>
+
+        <div class="card">
+          <h2>Revisión por persona</h2>
+          <div id="persons-list" class="persons-list"></div>
+        </div>
+
+        <section class="card events-panel">
+          <div class="events-head">
+            <h2>Eventos recientes</h2>
+            <button class="act" id="btn-reset-events">Reiniciar demo</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Hora</th>
+                  <th>Evidencia</th>
+                  <th>Origen</th>
+                  <th>Riesgo</th>
+                  <th>Descripción</th>
+                  <th>Estado</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="events-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </aside>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <div class="evidence-panel" id="evidence-panel" hidden>
+    <div class="evidence-head">
+      <span id="evidence-title">Evidencia</span>
+      <button class="evidence-close" id="evidence-close" aria-label="Cerrar">&times;</button>
+    </div>
+    <img id="evidence-img" alt="Evidencia del evento">
+    <p class="evidence-desc" id="evidence-desc"></p>
+    <div class="evidence-actions" id="evidence-actions" hidden>
+      <button class="act primary" id="evidence-resolve">Resolver</button>
+      <button class="act" id="evidence-escalate">Escalar</button>
+    </div>
+  </div>
+
+  <script src="/static/js/dashboard.js"></script>
+</body>
+</html>

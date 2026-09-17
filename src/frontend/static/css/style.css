@@ -1,0 +1,420 @@
+:root {
+  --ink: #0b1b2b;
+  --ink-soft: #40566c;
+  --muted: #8a9bac;
+  --hair: rgba(11, 27, 43, 0.12);
+  --j1: #22e3a6;
+  --j2: #14c9bc;
+  --j3: #2aa8e8;
+  --j4: #2f6fe0;
+  --j5: #1b4fbf;
+  --red: #c84935;
+  --red-bg: #fdf0ee;
+  --amber: #b9750e;
+  --amber-bg: #fdf4e2;
+  --green: #0f8a6a;
+  --green-bg: #e7fbf4;
+  --bg: #f4f7f9;
+  --card: #ffffff;
+  --grad: linear-gradient(92deg, var(--j1), var(--j2), var(--j3), var(--j4), var(--j5));
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  font-family: "Segoe UI", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  padding: 0 20px 14px;
+  /* Todo el dashboard cabe en una sola pantalla en escritorio: el scroll,
+     cuando hace falta, queda DENTRO de cada tarjeta (eventos, personas),
+     no en la página completa. En pantallas angostas se revierte a scroll
+     normal más abajo -- meter todo esto en un celular sin scroll no es
+     realista ni legible, así que ahí se prioriza que se pueda leer. */
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------------------------------------------------------------- topbar */
+.topbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--hair);
+  margin-bottom: 12px;
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.logo { width: 34px; height: 34px; color: var(--j4); flex: none; }
+.brand h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+.brand h1 span {
+  background: var(--grad);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+.brand p { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+.status-pill {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 14px; border-radius: 99px;
+  background: var(--card); border: 1px solid var(--hair);
+  font-size: 12px; font-weight: 600; color: var(--ink-soft);
+}
+.status-pill .dot {
+  width: 9px; height: 9px; border-radius: 50%;
+  background: var(--muted); display: none;
+}
+.status-pill.ok .dot { background: var(--green); box-shadow: 0 0 0 4px var(--green-bg); }
+.status-pill.warn .dot { background: var(--amber); box-shadow: 0 0 0 4px var(--amber-bg); }
+.status-pill.bad .dot { background: var(--red); box-shadow: 0 0 0 4px var(--red-bg); }
+
+@media (max-width: 720px) {
+  .topbar { flex-direction: column; align-items: flex-start; }
+}
+
+main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ------------------------------------------------------------------ tabs */
+.tabs { flex: none; display: flex; gap: 6px; margin-bottom: 10px; }
+.tab {
+  border: 1px solid var(--hair); background: #f7fafb; color: var(--ink-soft);
+  border-radius: 9px; padding: 7px 18px; font-size: 12.5px; font-weight: 600;
+  cursor: pointer; transition: 0.15s;
+}
+.tab:hover { border-color: var(--j3); color: var(--j4); }
+.tab.active { background: var(--grad); color: #fff; border-color: transparent; }
+
+/* ---------------------------------------------------------------- layout */
+.card {
+  background: var(--card);
+  border: 1px solid var(--hair);
+  border-radius: 14px;
+  padding: 14px;
+  box-shadow: 0 12px 30px -22px rgba(11, 27, 43, 0.3);
+}
+.layout {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 14px;
+  flex: 1;
+  min-height: 0;
+  margin-bottom: 0;
+}
+/* En escritorio, video y barra lateral llenan la altura disponible sin
+   desbordar la página -- el min-height:0 es lo que permite que sus hijos
+   (tabla de eventos, lista de personas) puedan scrollear POR DENTRO en vez
+   de estirar todo hacia abajo. */
+.video-panel, .side { min-height: 0; }
+
+@media (max-width: 960px) {
+  body { height: auto; overflow: visible; padding: 0 16px 32px; }
+  main { display: block; }
+  .layout { display: block; height: auto; }
+  .video-panel, .side { height: auto; }
+}
+
+.card h2 {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  margin-bottom: 12px;
+  font-weight: 700;
+}
+
+/* ----------------------------------------------------------------- video */
+.video-panel { padding: 14px; display: flex; flex-direction: column; }
+.video-stage {
+  position: relative; border-radius: 10px; overflow: hidden;
+  flex: 1; min-height: 0; background: #0b1b2b;
+}
+.live-video { width: 100%; height: 100%; display: block; object-fit: contain; }
+
+@media (max-width: 960px) {
+  .video-stage { flex: none; aspect-ratio: 16 / 9; }
+}
+.no-signal {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  color: #fff; font-size: 14px; letter-spacing: 0.14em; text-transform: uppercase;
+  background: rgba(11, 27, 43, 0.35);
+}
+.no-signal[hidden] { display: none; }
+.analysis-tag {
+  position: absolute; bottom: 12px; right: 12px;
+  background: rgba(11, 27, 43, 0.72); color: #fff;
+  padding: 5px 11px; border-radius: 99px;
+  font-size: 10.5px; letter-spacing: 0.06em; text-transform: none;
+  pointer-events: none; transition: background-color 0.2s ease;
+}
+.analysis-tag.tag-ok { background: rgba(15, 138, 106, 0.85); }
+.analysis-tag.tag-warn { background: rgba(185, 117, 14, 0.85); }
+.analysis-tag.tag-bad { background: rgba(200, 73, 53, 0.85); }
+
+.vehicle-tag {
+  position: absolute; top: 12px; left: 12px;
+  background: rgba(230, 108, 0, 0.85); color: #fff;
+  padding: 5px 11px; border-radius: 99px;
+  font-size: 10.5px; letter-spacing: 0.06em;
+  pointer-events: none;
+}
+.vehicle-tag[hidden] { display: none; }
+
+.controls {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
+  margin-top: 12px; padding: 12px; background: #f7fafb;
+  border: 1px solid var(--hair); border-radius: 10px;
+}
+.file-row { display: flex; gap: 10px; flex: 1; align-items: center; flex-wrap: wrap; }
+.controls input[type="file"] { font-size: 12.5px; color: var(--ink-soft); flex: 1; min-width: 180px; }
+
+.progress {
+  flex-basis: 100%; height: 6px; background: #e4ebf0; border-radius: 99px; overflow: hidden;
+}
+.progress .bar {
+  width: 0%; height: 100%; border-radius: 99px;
+  background: var(--grad); transition: width 0.3s ease;
+}
+.status-line { font-size: 11.5px; color: var(--muted); }
+
+/* ------------------------------------------------------------- library */
+.library-head {
+  flex-basis: 100%; display: flex; justify-content: space-between;
+  align-items: baseline; margin-top: 6px;
+}
+.library-head h3 {
+  font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--ink-soft); font-weight: 700;
+}
+.video-library {
+  flex-basis: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px; max-height: 280px; overflow-y: auto; margin-top: 2px;
+}
+.vid-card {
+  border: 1px solid var(--hair); border-radius: 10px; overflow: hidden;
+  background: #fff; display: flex; flex-direction: column;
+  transition: 0.15s;
+}
+.vid-card:hover { border-color: var(--j3); box-shadow: 0 10px 24px -16px rgba(11,27,43,.35); }
+.vid-thumb {
+  width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block;
+  background: #0b1b2b;
+}
+.vid-thumb.placeholder {
+  display: grid; place-items: center; color: #fff; font-size: 20px;
+}
+.vid-meta { padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 4px; }
+.vid-name {
+  font-size: 11.5px; font-weight: 700; color: var(--ink);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.vid-sub { font-size: 10.5px; color: var(--muted); }
+.dl-row {
+  flex-basis: 100%; display: flex; gap: 10px; align-items: center; margin-top: 6px;
+}
+.dl-row input[type="url"] {
+  flex: 1; min-width: 200px; font-size: 12.5px; padding: 6px 10px;
+  border: 1px solid var(--hair); border-radius: 8px; color: var(--ink-soft);
+}
+
+/* ----------------------------------------------------------------- buttons */
+button.act {
+  border: 1px solid var(--hair); background: #fff; color: var(--ink);
+  border-radius: 8px; padding: 6px 12px; font-size: 12px; cursor: pointer;
+}
+button.act:hover { background: var(--j4); color: #fff; border-color: var(--j4); }
+button.act.primary { background: var(--grad); color: #fff; border: none; font-weight: 600; }
+button.act.primary:hover { filter: brightness(1.06); }
+button.act:disabled { opacity: 0.45; cursor: default; }
+
+/* ------------------------------------------------------------------- side */
+.side { display: flex; flex-direction: column; gap: 12px; }
+
+/* Reparto de la altura disponible: KPIs y el checklist tienen contenido de
+   tamaño fijo (no crecen); "Revisión por persona" y "Eventos recientes" se
+   reparten el resto y scrollean por dentro si no alcanza (varias personas o
+   muchos eventos), en vez de estirar la página. */
+.side > .kpis,
+.side > .card:nth-child(2) {
+  flex: none;
+}
+.side > .card:nth-child(3) {
+  flex: 1 1 0;
+  min-height: 90px;
+  display: flex;
+  flex-direction: column;
+}
+.side > .card:nth-child(3) .persons-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.side > .events-panel {
+  flex: 1.3 1 0;
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (max-width: 960px) {
+  .side > .card:nth-child(3),
+  .side > .events-panel {
+    flex: none;
+  }
+  .side > .card:nth-child(3) .persons-list { overflow: visible; }
+}
+
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 14px; }
+.kpi {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 10px 4px; border-radius: 10px; background: #f7fafb;
+}
+.kpi strong { font-size: 24px; font-weight: 800; letter-spacing: -0.03em; color: var(--j4); }
+.kpi span { font-size: 9.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.07em; }
+.kpi.ok strong { color: var(--green); }
+.kpi.warn strong { color: var(--amber); }
+.kpi.bad strong { color: var(--red); }
+
+/* ---------------------------------------------------------- EPP checklist */
+.ppe-checklist { display: flex; flex-direction: column; gap: 10px; }
+.check-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px; border-radius: 10px; background: #f7fafb;
+  border: 1px solid transparent;
+}
+.check-icon {
+  flex: none; width: 24px; height: 24px; border-radius: 50%;
+  display: grid; place-items: center;
+  font-size: 13px; font-weight: 700; color: #fff;
+}
+.check-icon.ok { background: var(--green); }
+.check-icon.bad { background: var(--red); }
+.check-icon.wait { background: #c6d0da; }
+.check-icon.na { background: #eceff3; color: var(--muted); }
+.check-name { flex: 1; font-size: 13px; font-weight: 600; }
+.check-count { font-size: 12px; color: var(--j4); font-weight: 700; }
+.check-count.muted { color: var(--muted); font-weight: 400; }
+
+/* -------------------------------------------------------------- personas */
+.persons-list { display: flex; flex-direction: column; gap: 10px; }
+.person-card {
+  padding: 12px; border-radius: 10px; border-left: 4px solid var(--muted);
+  background: #f7fafb;
+}
+.person-card.safe { border-left-color: var(--green); }
+.person-card.partial { border-left-color: var(--amber); }
+.person-card.unsafe { border-left-color: var(--red); }
+.person-head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-bottom: 8px;
+}
+.person-head b { font-size: 12.5px; }
+.person-missing { font-size: 10.5px; color: var(--red); font-weight: 600; }
+.person-conf {
+  font-size: 10px; color: var(--muted); font-weight: 700;
+  background: #eceff3; padding: 1px 7px; border-radius: 99px;
+}
+.person-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 8px; border-radius: 99px;
+  font-size: 10.5px; font-weight: 700; color: #fff;
+}
+.chip i { font-style: normal; font-weight: 500; opacity: 0.92; }
+.chip.ok { background: var(--green); }
+.chip.bad { background: var(--red); }
+.chip.wait { background: #b9c4cf; }
+.chip.na { background: #e2e7ec; color: var(--muted); }
+
+.empty { color: var(--muted); font-size: 12px; padding: 8px 0; }
+
+/* -------------------------------------------------------------- events */
+/* Vive en la columna lateral derecha (junto a KPIs/personas), no debajo de
+   todo el layout: así queda a la vista sin tener que bajar la página. */
+.events-panel { margin-bottom: 0; }
+.events-head { flex: none; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.events-head h2 { margin-bottom: 0; }
+.table-wrap { flex: 1; min-height: 0; overflow: auto; }
+
+@media (max-width: 960px) {
+  .table-wrap { max-height: 360px; }
+}
+table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 13px; }
+th {
+  text-align: left; font-size: 10px; text-transform: uppercase;
+  letter-spacing: 0.1em; color: var(--muted); font-weight: 600;
+  padding: 8px 6px; border-bottom: 1px solid var(--hair);
+}
+td { padding: 9px 6px; border-bottom: 1px solid var(--hair); font-size: 12.5px; }
+td .empty, .empty { text-align: center; }
+.tr-empty { text-align: center; color: var(--muted); padding: 22px 0; }
+
+.pill {
+  display: inline-block; padding: 3px 9px; border-radius: 99px;
+  font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+}
+.pill.critical { background: var(--red-bg); color: var(--red); }
+.pill.high { background: var(--amber-bg); color: var(--amber); }
+.pill.moderate { background: var(--green-bg); color: var(--green); }
+.pill.low { background: #eaf4fd; color: var(--j4); }
+
+.status { font-size: 11px; color: var(--muted); }
+.status.open { color: var(--amber); }
+.status.escalated { color: var(--red); font-weight: 700; }
+.status.resolved { color: var(--green); }
+.status.acknowledged { color: var(--j4); }
+
+td .snap {
+  width: 72px; height: 46px; object-fit: cover; border-radius: 8px;
+  border: 1px solid var(--hair); display: block;
+}
+.muted { color: var(--muted); }
+
+/* -------------------------------------------------------------- evidencia */
+/* Panel flotante en la esquina (no modal a pantalla completa): se puede
+   revisar la evidencia sin perder de vista el video en vivo, que sigue
+   corriendo arriba mientras este panel está abierto. */
+.evidence-panel {
+  position: fixed; right: 20px; bottom: 20px; width: 300px;
+  background: var(--card); border: 1px solid var(--hair); border-radius: 12px;
+  box-shadow: 0 20px 44px -16px rgba(11, 27, 43, 0.45);
+  overflow: hidden; z-index: 60;
+}
+.evidence-panel[hidden] { display: none; }
+.evidence-head {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 6px 8px 12px; background: #f7fafb;
+  border-bottom: 1px solid var(--hair);
+  font-size: 11.5px; font-weight: 700; color: var(--ink-soft);
+}
+.evidence-close {
+  border: none; background: none; font-size: 20px; line-height: 1;
+  cursor: pointer; color: var(--muted); padding: 2px 8px;
+}
+.evidence-close:hover { color: var(--red); }
+.evidence-panel img { width: 100%; display: block; background: #0b1b2b; }
+.evidence-desc { padding: 10px 12px 0; font-size: 12px; color: var(--ink-soft); }
+.evidence-actions { display: flex; gap: 8px; padding: 10px 12px 12px; }
+.evidence-actions[hidden] { display: none; }
+.evidence-actions button { flex: 1; }
+
+td .snap { cursor: pointer; }
+
+/* ----------------------------------------------------------------- toast */
+.toast {
+  position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+  background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 10px;
+  font-size: 13px; box-shadow: 0 14px 30px -12px rgba(11, 27, 43, 0.5);
+  z-index: 50;
+}
+.toast[hidden] { display: none; }
